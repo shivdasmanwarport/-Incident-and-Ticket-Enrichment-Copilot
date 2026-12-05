@@ -1,3 +1,11 @@
+
+
+## Demo Evidence
+
+> **Watch the 10-minute application demo:** [**Incident and Ticket Enrichment Copilot — Demo Video**](https://drive.google.com/file/d/1Zy-FPgPu--b00Zj8z6MfvEXmai7IrqqI/view?usp=sharing)
+
+
+
 # Incident and Ticket Enrichment Copilot
 
 A full-stack incident investigation copilot that combines alarm data, MCP tools, ticket history, and document RAG in one React workspace. It was built as the **Incident and Ticket Enrichment Copilot** use case for the Senior Software Engineer Copilot Integration assignment.
