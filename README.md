@@ -1,16 +1,14 @@
-# Assignment Package — Incident and Ticket Enrichment Copilot
+# Incident and Ticket Enrichment Copilot
 
-Welcome. This folder is your complete, self-contained assignment package for the
-**Senior Software Engineer – Copilot Integration** assignment. Your assigned use case is
-**Incident and Ticket Enrichment Copilot**.
+A full-stack incident investigation copilot that combines alarm data, MCP tools, ticket history, and document RAG in one React workspace. It was built as the **Incident and Ticket Enrichment Copilot** use case for the Senior Software Engineer Copilot Integration assignment.
 
 ## What is in this folder
 
-| File / folder | Description |
-| --- | --- |
-| `Assignment_Use_Case.md` | The full assignment brief. Contains the objective, the mandatory technical scope (MCP server, MCP client, document RAG, combined workflow), your assigned use case, minimum functional requirements, architecture expectations, the mandatory end-to-end acceptance scenario, deliverables, and the suggested time box. **Start here.** |
-| `Submission_and_Evaluation_Guidelines.md` | How to submit your work: GitHub repository structure, README requirements, MCP and RAG documentation, packaging, CI, and security expectations. Also contains the evaluation scoring framework, red flags, and the submission message template. Includes the requirement to upload a demo video of up to 10 minutes. |
-| `postman/` | Reference Postman collections for the Alarm Management API. Use these as the specification to build your own simulator backend — the MCP server must connect to that simulator. Includes `Alarm-API-Simulator.postman_collection.json` (full E2E baseline), `scenarios/` (scenario-focused tests), and `chaining/` (ten multi-step chaining flows). |
+| File / folder                               | Description                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Assignment_Use_Case.md`                  | The full assignment brief. Contains the objective, the mandatory technical scope (MCP server, MCP client, document RAG, combined workflow), your assigned use case, minimum functional requirements, architecture expectations, the mandatory end-to-end acceptance scenario, deliverables, and the suggested time box. **Start here.** |
+| `Submission_and_Evaluation_Guidelines.md` | How to submit your work: GitHub repository structure, README requirements, MCP and RAG documentation, packaging, CI, and security expectations. Also contains the evaluation scoring framework, red flags, and the submission message template. Includes the requirement to upload a demo video of up to 10 minutes.                          |
+| `postman/`                                | Reference Postman collections for the Alarm Management API. Includes `Alarm-API-Simulator.postman_collection.json` (baseline), `scenarios/Alarm-API-Scenarios.postman_collection.json` (currently a duplicate of the baseline), and `chaining/Alarm-API-Chaining.postman_collection.json` (ten multi-step flows).                       |
 
 ## Alarm API simulator
 
@@ -29,7 +27,9 @@ The simulator currently exposes asset search and metadata, alarm listing and det
 
 ## Alarm Management MCP server
 
-The MCP server exposes the simulator and mock ticket API through eight typed tools. It calls the Alarm API over HTTP; it does not import simulator data directly. Keep the API simulator running, then start the server in a second terminal:
+The MCP server exposes the simulator and mock ticket API through eight typed tools. It calls the Alarm API over HTTP and does not import the simulator's data directly.
+
+The Copilot backend discovers the server automatically and starts it over STDIO as a child process. It can also be launched independently for MCP testing:
 
 ```powershell
 $env:ALARM_API_BASE_URL = "http://127.0.0.1:8000"
@@ -37,7 +37,7 @@ $env:ALARM_API_TOKEN = "demo-token"
 py -m apps.alarm_mcp.server
 ```
 
-The server uses the MCP STDIO transport, so it waits for an MCP client instead of opening a browser page or an HTTP port. Configure an MCP client to launch this command. Run its tests with `py -m pytest -q tests/test_alarm_mcp.py`. See `docs/mcp-tool-catalog.md` for tool schemas and behavior.
+The independent server waits for an MCP client and does not open an HTTP port. Run tool tests with `py -m pytest -q tests/test_alarm_mcp.py`. See [docs/mcp-tool-catalog.md](docs/mcp-tool-catalog.md) for tool schemas and behavior.
 
 ## LangGraph copilot backend
 
@@ -94,15 +94,25 @@ Set `RAG_EMBEDDING_MODEL` if the embedding deployment has a name other than `tex
 
 Architecture, API integration, design decisions, and known limitations are documented in [docs/architecture.md](docs/architecture.md), [docs/api-integration.md](docs/api-integration.md), [docs/design-decisions.md](docs/design-decisions.md), and [docs/known-limitations.md](docs/known-limitations.md). The architecture page includes a rendered Mermaid diagram; the RAG design is in [docs/rag-design.md](docs/rag-design.md), and MCP contracts are in [docs/mcp-tool-catalog.md](docs/mcp-tool-catalog.md).
 
+## Test Evidence
+
+- Full Python suite: 43 tests passed
+- Python coverage: 88% line coverage
+- Frontend: production build passed with Vite and TypeScript
+- Integrated check: real FastAPI simulator, real stdio MCP server, LangGraph, RAG, and Chroma are exercised with a deterministic model test double
+- Postman: baseline, duplicate scenarios, and ten chaining collections are preserved as provided
+
 ## Demo Evidence
 
-The recording is pending. Follow [docs/demo-script.md](docs/demo-script.md), then replace this note with the uploaded video link and add screenshots or a short recording to the repository.
+> **Watch the 10-minute application demo:** [**Incident and Ticket Enrichment Copilot — Demo Video**](https://drive.google.com/file/d/1Zy-FPgPu--b00Zj8z6MfvEXmai7IrqqI/view?usp=sharing)
 
-1. Read `Assignment_Use_Case.md` end to end.
-2. Read `Submission_and_Evaluation_Guidelines.md` to understand submission and scoring.
-3. Implement the Alarm Management API simulator using the Postman collections in `postman/` as the API contract specification.
-4. Build one complete vertical slice: MCP server + MCP client + document RAG + GUI, integrated in a single workflow.
-5. Record a demo video of up to 10 minutes and link it in your repository README.
+Screenshots: not yet added.
+
+1. Install dependencies and copy `.env.example` to `.env`.
+2. Start the Alarm API and Copilot backend.
+3. Start the React frontend.
+4. Open `http://127.0.0.1:5173` and investigate an alarm.
+5. Run the test suite and frontend build before submission.
 
 ## Key reminders
 
@@ -113,6 +123,6 @@ The recording is pending. Follow [docs/demo-script.md](docs/demo-script.md), the
 - Do not commit secrets. Provide a `.env.example`.
 - Include automated tests and repeatable packaging (`docker compose up --build`).
 - Run tests with coverage using `py -m pytest -q --cov=apps --cov=rag --cov-report=term-missing --cov-report=xml`.
-- Suggested time box: 10 to 14 hours.
-
-Good luck.
+- Synthetic-data limitation: alarm timestamps and the supplied mock tickets are demonstration fixtures.
+- Ticket writes: the Alarm API mock requires explicit confirmation and does not update a production ticketing system.
+- Date limitation: the seed alarms are dated June 2026, so a live “last 90 days” query from December 2026 should report no in-range fixtures.
