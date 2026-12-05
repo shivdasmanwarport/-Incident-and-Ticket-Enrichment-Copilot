@@ -1,0 +1,68 @@
+services:
+  alarm-api:
+    build:
+      context: .
+      target: backend
+    command: ["uvicorn", "apps.alarm_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      ALARM_API_TOKEN: ${ALARM_API_TOKEN:-demo-token}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  copilot:
+    build:
+      context: .
+      target: backend
+    command: ["uvicorn", "apps.copilot.main:app", "--host", "0.0.0.0", "--port", "8100"]
+    environment:
+      ALARM_API_BASE_URL: http://alarm-api:8000
+      ALARM_API_TOKEN: ${ALARM_API_TOKEN:-demo-token}
+      ALARM_API_TIMEOUT_SECONDS: ${ALARM_API_TIMEOUT_SECONDS:-5}
+      ALARM_API_MAX_RETRIES: ${ALARM_API_MAX_RETRIES:-2}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      BASE_URL: ${BASE_URL:-}
+      MODEL_DEPLOYMENT: ${MODEL_DEPLOYMENT:-gpt-6-luna}
+      RAG_EMBEDDING_MODEL: ${RAG_EMBEDDING_MODEL:-text-embedding-3-small}
+      RAG_DOCUMENT_PATH: /app/rag/documents
+      RAG_CHROMA_PATH: /data/chroma
+      FRONTEND_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    ports:
+      - "8100:8100"
+    volumes:
+      - rag-index:/data/chroma
+    depends_on:
+      alarm-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: .
+      target: frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://127.0.0.1:8100}
+    ports:
+      - "5173:80"
+    depends_on:
+      copilot:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  rag-index:

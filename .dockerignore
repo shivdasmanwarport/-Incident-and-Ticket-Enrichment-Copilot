@@ -1,0 +1,14 @@
+.git
+.env
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.coverage
+coverage.xml
+htmlcov
+.chroma
+node_modules
+apps/frontend/node_modules
+apps/frontend/dist
+apps/frontend/.vite
